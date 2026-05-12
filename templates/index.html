@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MakeupAI</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            display: flex;
+            background: #f4f6f9;
+        }
+
+        /* LEFT PANEL */
+        .sidebar {
+            width: 300px;
+            background: white;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            height: 100vh;
+        }
+
+        h1 {
+            color: #ff4d6d;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 15px;
+            background: #ff4d6d;
+            border: none;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #e60039;
+        }
+
+        video {
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        /* RIGHT PANEL */
+        .main {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .result-box {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            padding: 10px;
+            border-radius: 10px;
+            background: #fafafa;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+        }
+
+        .color-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin: auto;
+            cursor: pointer;
+        }
+
+        .preview {
+            margin-top: 20px;
+        }
+
+        img {
+            width: 220px;
+            border-radius: 10px;
+        }
+
+        /* DARK MODE */
+        .dark {
+            background: #121212;
+            color: white;
+        }
+
+        .dark .sidebar {
+            background: #1e1e1e;
+        }
+
+        .dark .result-box {
+            background: #1e1e1e;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- LEFT SIDE -->
+<div class="sidebar">
+    <h1>💄 MakeupAI</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <label>Upload Image</label>
+        <input type="file" name="image">
+
+        <label>Camera</label>
+        <video id="video" autoplay></video>
+        <button type="button" onclick="capture()">Capture</button>
+
+        <input type="hidden" name="image_data" id="image_data">
+
+        <label>Occasion</label>
+        <select name="occasion">
+            <option value="daily">Daily</option>
+            <option value="party">Party</option>
+            <option value="wedding">Wedding</option>
+        </select>
+
+        <label>Skin Type</label>
+        <select name="skin_type">
+            <option value="normal">Normal</option>
+            <option value="oily">Oily</option>
+            <option value="dry">Dry</option>
+        </select>
+
+        <button type="submit">Analyze</button>
+    </form>
+
+    <button onclick="toggleDark()">🌙 Toggle Mode</button>
+</div>
+
+<!-- RIGHT SIDE -->
+<div class="main">
+
+{% if tone %}
+<div class="result-box">
+
+    <h2>{{ tone }} | {{ undertone }}</h2>
+
+    {% for category, items in products.items() %}
+        <h3>{{ category }}</h3>
+
+        <div class="grid">
+            {% for item in items %}
+            <div class="card">
+                <div class="color-box"
+                     style="background: {{ item.color }}"
+                     onclick="preview('{{ item.color }}')">
+                </div>
+                <p>{{ item.name }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    {% endfor %}
+
+    <div class="preview">
+        <h3>Preview</h3>
+        <img id="userImage"
+             src="{{ url_for('static', filename='images/' + image_path) }}">
+    </div>
+
+</div>
+{% endif %}
+
+</div>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+const video = document.getElementById('video');
+
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => video.srcObject = stream);
+
+function capture() {
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width = 300;
+    canvas.height = 300;
+
+    ctx.drawImage(video, 0, 0, 300, 300);
+
+    document.getElementById('image_data').value =
+        canvas.toDataURL('image/jpeg');
+}
+
+function preview(color) {
+    document.getElementById("userImage").style.border =
+        "8px solid " + color;
+}
+
+function toggleDark() {
+    document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
