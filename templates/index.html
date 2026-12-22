@@ -1,224 +1,78 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>MakeupAI</title>
-
-    <style>
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            margin: 0;
-            display: flex;
-            background: #f4f6f9;
-        }
-
-        /* LEFT PANEL */
-        .sidebar {
-            width: 300px;
-            background: white;
-            padding: 20px;
-            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
-            height: 100vh;
-        }
-
-        h1 {
-            color: #ff4d6d;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 8px;
-            margin-top: 10px;
-            border-radius: 6px;
-            border: 1px solid #ccc;
-        }
-
-        button {
-            width: 100%;
-            padding: 10px;
-            margin-top: 15px;
-            background: #ff4d6d;
-            border: none;
-            color: white;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #e60039;
-        }
-
-        video {
-            width: 100%;
-            border-radius: 10px;
-            margin-top: 10px;
-        }
-
-        /* RIGHT PANEL */
-        .main {
-            flex: 1;
-            padding: 20px;
-        }
-
-        .result-box {
-            background: white;
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 15px;
-        }
-
-        .card {
-            padding: 10px;
-            border-radius: 10px;
-            background: #fafafa;
-            text-align: center;
-            transition: 0.2s;
-        }
-
-        .card:hover {
-            transform: scale(1.05);
-        }
-
-        .color-box {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            margin: auto;
-            cursor: pointer;
-        }
-
-        .preview {
-            margin-top: 20px;
-        }
-
-        img {
-            width: 220px;
-            border-radius: 10px;
-        }
-
-        /* DARK MODE */
-        .dark {
-            background: #121212;
-            color: white;
-        }
-
-        .dark .sidebar {
-            background: #1e1e1e;
-        }
-
-        .dark .result-box {
-            background: #1e1e1e;
-        }
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkinSpectrum AI</title>
+<style>
+*{box-sizing:border-box}body{font-family:'Segoe UI',sans-serif;margin:0;display:flex;min-height:100vh;background:#f4f6f9;color:#29252a}
+.sidebar{width:310px;flex-shrink:0;background:#fff;padding:24px;box-shadow:2px 0 14px #00000012;min-height:100vh}
+h1{color:#ff4d6d;margin-top:0}.sidebar label{display:block;margin-top:14px;font-weight:600}
+input,select{width:100%;padding:10px;margin-top:7px;border-radius:7px;border:1px solid #ccc;background:#fff}
+button{width:100%;padding:11px;margin-top:12px;background:#ff4d6d;border:0;color:white;border-radius:7px;cursor:pointer;font-weight:600}
+button:hover{background:#e60039}button.secondary{background:#6b6470}video{width:100%;border-radius:10px;margin-top:10px;background:#222;max-height:210px;object-fit:cover}
+.main{flex:1;padding:32px;min-width:0}.result-box{background:white;padding:24px;border-radius:15px;box-shadow:0 5px 18px #00000010}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:15px}.card{padding:14px;border-radius:10px;background:#fafafa;text-align:center}
+.color-box{width:50px;height:50px;border-radius:50%;margin:auto;cursor:pointer;border:1px solid #0002}.preview{margin-top:24px}
+.preview img{width:min(260px,100%);border-radius:10px}.error{background:#fff0f2;color:#a40028;border:1px solid #ffc4ce;padding:12px;border-radius:8px;margin-bottom:16px}
+.muted{color:#777;font-size:.9rem}.dark{background:#17151a;color:#f5f1f4}.dark .sidebar,.dark .result-box{background:#242128}.dark .card{background:#302c34}.dark input,.dark select{background:#302c34;color:white;border-color:#514b56}
+@media(max-width:760px){body{display:block}.sidebar{width:100%;min-height:auto}.main{padding:16px}.result-box{padding:16px}}
+</style>
 </head>
-
 <body>
-
-<!-- LEFT SIDE -->
-<div class="sidebar">
-    <h1>💄 MakeupAI</h1>
-
-    <form method="POST" enctype="multipart/form-data">
-
-        <label>Upload Image</label>
-        <input type="file" name="image">
-
-        <label>Camera</label>
-        <video id="video" autoplay></video>
-        <button type="button" onclick="capture()">Capture</button>
-
-        <input type="hidden" name="image_data" id="image_data">
-
-        <label>Occasion</label>
-        <select name="occasion">
-            <option value="daily">Daily</option>
-            <option value="party">Party</option>
-            <option value="wedding">Wedding</option>
-        </select>
-
-        <label>Skin Type</label>
-        <select name="skin_type">
-            <option value="normal">Normal</option>
-            <option value="oily">Oily</option>
-            <option value="dry">Dry</option>
-        </select>
-
-        <button type="submit">Analyze</button>
-    </form>
-
-    <button onclick="toggleDark()">🌙 Toggle Mode</button>
-</div>
-
-<!-- RIGHT SIDE -->
-<div class="main">
-
+<aside class="sidebar">
+<h1>💄 SkinSpectrum AI</h1>
+<p class="muted">Personalized makeup shade suggestions</p>
+<form method="POST" enctype="multipart/form-data">
+<label for="image">Upload image</label><input id="image" type="file" name="image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+<label>Camera</label><video id="video" autoplay playsinline muted></video>
+<button type="button" id="startCamera" class="secondary">Start camera</button>
+<button type="button" id="capture" class="secondary">Capture photo</button>
+<p id="cameraStatus" class="muted" aria-live="polite">Camera starts when you press Start camera.</p>
+<input type="hidden" name="image_data" id="image_data">
+<label for="occasion">Occasion</label><select id="occasion" name="occasion"><option value="daily">Daily</option><option value="party">Party</option><option value="wedding">Wedding</option></select>
+<label for="skin_type">Skin type</label><select id="skin_type" name="skin_type"><option value="normal">Normal</option><option value="oily">Oily</option><option value="dry">Dry</option></select>
+<button type="submit">Analyze my shades</button>
+</form>
+<button type="button" id="darkMode" class="secondary">🌙 Toggle mode</button>
+</aside>
+<main class="main">
+{% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
 {% if tone %}
-<div class="result-box">
-
-    <h2>{{ tone }} | {{ undertone }}</h2>
-
-    {% for category, items in products.items() %}
-        <h3>{{ category }}</h3>
-
-        <div class="grid">
-            {% for item in items %}
-            <div class="card">
-                <div class="color-box"
-                     style="background: {{ item.color }}"
-                     onclick="preview('{{ item.color }}')">
-                </div>
-                <p>{{ item.name }}</p>
-            </div>
-            {% endfor %}
-        </div>
-    {% endfor %}
-
-    <div class="preview">
-        <h3>Preview</h3>
-        <img id="userImage"
-             src="{{ url_for('static', filename='images/' + image_path) }}">
-    </div>
-
-</div>
+<section class="result-box">
+<h2>{{ tone }} skin tone · {{ undertone }} undertone</h2>
+<p class="muted">These are approximate suggestions. Lighting, camera settings and image quality can affect results.</p>
+{% for category, items in products.items() %}
+<h3>{{ category|title }}</h3><div class="grid">
+{% for item in items %}<div class="card"><button type="button" class="color-box" style="background:{{ item.color }}" data-color="{{ item.color }}" aria-label="Preview {{ item.name }}"></button><p>{{ item.name }}</p></div>{% endfor %}
+</div>{% endfor %}
+<div class="preview"><h3>Uploaded photo</h3><img id="userImage" src="{{ url_for('static', filename='images/' + image_path) }}" alt="Photo analyzed"></div>
+</section>
+{% else %}
+<section class="result-box"><h2>Discover your makeup shades</h2><p>Upload a clear, front-facing photo or use your camera, then select Analyze.</p></section>
 {% endif %}
-
-</div>
-
-<canvas id="canvas" style="display:none;"></canvas>
-
+</main>
+<canvas id="canvas" hidden></canvas>
 <script>
-const video = document.getElementById('video');
-
-navigator.mediaDevices.getUserMedia({ video: true })
-.then(stream => video.srcObject = stream);
-
-function capture() {
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-
-    canvas.width = 300;
-    canvas.height = 300;
-
-    ctx.drawImage(video, 0, 0, 300, 300);
-
-    document.getElementById('image_data').value =
-        canvas.toDataURL('image/jpeg');
-}
-
-function preview(color) {
-    document.getElementById("userImage").style.border =
-        "8px solid " + color;
-}
-
-function toggleDark() {
-    document.body.classList.toggle("dark");
-}
+const video=document.getElementById('video'), statusEl=document.getElementById('cameraStatus');
+let cameraStream=null;
+document.getElementById('startCamera').addEventListener('click',async()=>{
+  if(!navigator.mediaDevices?.getUserMedia){statusEl.textContent='Camera is not supported by this browser. Upload an image instead.';return;}
+  try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});video.srcObject=cameraStream;await video.play();statusEl.textContent='Camera ready. Press Capture photo.';}
+  catch(err){statusEl.textContent='Camera permission denied or unavailable. You can upload an image instead.';}
+});
+document.getElementById('capture').addEventListener('click',()=>{
+  if(!cameraStream||!video.videoWidth){statusEl.textContent='Start the camera first.';return;}
+  const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+  canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.drawImage(video,0,0);
+  document.getElementById('image_data').value=canvas.toDataURL('image/jpeg',0.88);
+  document.getElementById('image').value='';
+  statusEl.textContent='Photo captured. Press Analyze my shades.';
+});
+document.getElementById('image').addEventListener('change',()=>{document.getElementById('image_data').value='';if(document.getElementById('image').files.length)statusEl.textContent='Image selected.';});
+document.getElementById('darkMode').addEventListener('click',()=>document.body.classList.toggle('dark'));
+document.querySelectorAll('.color-box').forEach(el=>el.addEventListener('click',()=>{
+ const img=document.getElementById('userImage');if(img)img.style.border='8px solid '+el.dataset.color;
+}));
+window.addEventListener('beforeunload',()=>{if(cameraStream)cameraStream.getTracks().forEach(track=>track.stop());});
 </script>
-
-</body>
-</html>
+</body></html>
