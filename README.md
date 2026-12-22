@@ -43,3 +43,17 @@ SkinSpectrumAI/
 ├── app.py
 ├── README.md
 └── requirements.txt
+
+
+## Deploy on Render
+
+This repository includes a `render.yaml` Blueprint for a Python web service.
+
+1. Sign in to [Render](https://render.com/) and connect your GitHub account.
+2. Choose **New → Blueprint** and select this repository.
+3. Review the service settings and click **Apply**.
+4. After the first deploy, open the generated `onrender.com` URL and test image upload and camera capture.
+
+Render's default filesystem is ephemeral. Uploaded preview images are temporary and may be cleared when the service restarts or redeploys. The app does not store user accounts or permanent image records.
+
+The skin-tone and undertone labels are heuristic estimates based on OpenCV color measurements; they are not medical assessments and can vary with lighting and camera settings.
