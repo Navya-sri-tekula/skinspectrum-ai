@@ -84,14 +84,25 @@ def too_large(_):
 def home():
     if request.method == "GET":
         return render_template("index.html", tone=None, error=None)
+    filename = None
     try:
+        occasion = request.form.get("occasion", "daily")
+        skin_type = request.form.get("skin_type", "normal")
+        if occasion not in {"daily", "party", "wedding"}:
+            raise ValueError("Please select a valid occasion.")
+        if skin_type not in {"normal", "oily", "dry"}:
+            raise ValueError("Please select a valid skin type.")
         image, filename = load_image()
         tone, undertone = analyze(image)
-        products = make_recommendations(tone, undertone, request.form.get("occasion","daily"), request.form.get("skin_type","normal"))
+        products = make_recommendations(tone, undertone, occasion, skin_type)
         return render_template("index.html", tone=tone, undertone=undertone, products=products, image_path=filename, error=None)
     except ValueError as exc:
+        if filename:
+            (UPLOAD_DIR / filename).unlink(missing_ok=True)
         return render_template("index.html", tone=None, error=str(exc)), 400
     except Exception:
+        if filename:
+            (UPLOAD_DIR / filename).unlink(missing_ok=True)
         app.logger.exception("SkinSpectrum analysis error")
         return render_template("index.html", tone=None, error="Analysis failed unexpectedly. Please try again."), 500
 
